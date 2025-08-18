@@ -18,7 +18,8 @@
 #' @param a parameter used in the sss to determine the slope of the logistic function that replaces the indicator function.
 #' @param multi.start boolean indicating whether multiple starts must be used
 #' @param n.starts number of multiple starts
-#' @param perm the number of permuted data sets, if NULL then no permutation test is performed
+#' @param perm the number of permuted data sets, if NULL then no permutation test is performed.
+#' @param seed Seed used to obtain replicable results. Default = NULL.
 #' @param ... Additional arguments to be passed.
 #' @return \strong{If (a) moderator effect(s) is(are) detected, the function will return a list including the following objects:}
 #' @return tree: A data frame that represents the tree, with the Q-between and the residual heterogeneity (tau^2) after each split.
@@ -50,33 +51,33 @@
 #' @return ci.ub: The upper bound of the confidence interval for the summary effect size
 #' @return formula: The formula provided as input.
 #' @return call: The matched call
-#' @return initial.tree: The initial tree obtained before pruning. 
-#' @examples 
-#' #set.seed is required to obtain the same tree 
+#' @return initial.tree: The initial tree obtained before pruning.
+#' @examples
+#' #set.seed is required to obtain the same tree
 #' #due to the use of a probabilistic algorithm for pruning
-#' set.seed(12345) 
+#' set.seed(12345)
 #' data(dat.BCT2009)
 #' library(Rcpp)
 #' REtree <- REmrt(g ~ T1 + T2+ T4 +T25, vi = vi, data = dat.BCT2009, c.pruning = 0)
 #' summary(REtree)
 #' plot(REtree)
-#' 
+#'
 #' #You can obtain the non-pruned tree by calling the initial.tree output argument
 #' REtree$initial.tree
-#' 
+#'
 #' @importFrom stats terms model.response pchisq pnorm qnorm
 #' @import Rcpp
 #' @seealso \code{\link{summary.REmrt}}, \code{\link{plot.REmrt}}
 #' @export
 
-REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp = 1e-5, 
-                  minbucket = 3, xval = 10, lookahead = FALSE,
-                  sss = FALSE, alpha.endcut = 0.02, a = 50,
-                  multi.start = TRUE, n.starts = 3, perm = NULL, ...){
+REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp = 1e-5,
+                  minbucket = 3, xval = 10, lookahead = TRUE,
+                  sss = TRUE, alpha.endcut = 0.02, a = 50,
+                  multi.start = TRUE, n.starts = 3, perm = 25, seed = NULL, ...){
   Call <- match.call()
   indx <- match(c("formula", "data", "vi"),
                 names(Call), nomatch = 0L)
-#------  Check if all arguments are correctly specified  -------#  
+  #------  Check if all arguments are correctly specified  -------#
   if (indx[1] == 0L)
     stop("a 'formula' argument is required")
   if (indx[3] == 0L)
@@ -88,8 +89,11 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
   temp <- Call[c(1L, indx)]
   temp[[1L]] <- quote(stats::model.frame)
   mf <- eval.parent(temp)
-  
-  
+
+  if(!is.null(seed)){
+    set.seed(seed)
+  }
+
   #Warning using SSS with categorical variables:
   # if(sss==TRUE){
   #   mods.names <-  labels(terms(mf))
@@ -98,18 +102,22 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
   #     warning("The categorical variables have been transformed into numerical variables. If you included a nominal variable with more than 2 categories, consider removing it from the model", call. = FALSE)
   #   }
   # }
-  
-#---    use x-validation to decide the size of the tree    ---#
+
+
+  #---    use x-validation to decide the size of the tree    ---#
   cv.res <- Xvalid_all(mf, maxL = maxL, n.fold = xval, minbucket = minbucket, minsplit = minsplit, cp = cp, lookahead = lookahead,
                        sss = sss, alpha.endcut = alpha.endcut, a = a,
                        multi.start = multi.start, n.starts = n.starts)
-  
+
   #rows cv.res depend on maxL (maxL+1)
-  
+
   mindex <- which.min(cv.res[, 1])
   cp.minse <- cv.res[mindex,1] + c.pruning*cv.res[mindex,2]
   cp.row <- min(which(cv.res[,1]<= cp.minse))
-  
+
+  #Here new rownames cv.res
+  rownames(cv.res)<-paste0(0:maxL, " splits")
+
   if (cp.row == 1) {  # if no tree was detected
     warning("no moderator effect was detected")
     y <- model.response(mf)
@@ -140,9 +148,9 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
     init.tree$pruned<-FALSE
     class(init.tree)<-"REmrt"
     res.f <- list(n = n ,  Q = Q,
-                df = df, pval.Q = pval.Q, tau2 = tau2, g = g, se = se, zval = zval,
-                pval = pval, ci.lb = ci.lb, ci.ub = ci.ub, call = Call, data = mf, cptable = cv.res, initial.tree = init.tree, formula = formula)
-  } else{  
+                  df = df, pval.Q = pval.Q, tau2 = tau2, g = g, se = se, zval = zval,
+                  pval = pval, ci.lb = ci.lb, ci.ub = ci.ub, call = Call, data = mf, cptable = cv.res, initial.tree = init.tree, formula = formula)
+  } else{
     y <- model.response(mf)
     vi <- c(t(mf["(vi)"]))
     if (sss == FALSE) {
@@ -151,7 +159,7 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
       res <- REmrt_SSS(mf, maxL = maxL, minbucket = minbucket, minsplit = minsplit, cp = cp,
                        lookahead = lookahead, alpha.endcut = alpha.endcut, a = a,
                        multi.start = multi.start, n.starts = n.starts)
-      
+
     }
     prunedTree <- res$tree[1:cp.row, ]
     tau2 <- res$tree$tau2[cp.row]
@@ -172,9 +180,9 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
     mf$term.node <- subnodes
     init.tree<-res$tree
     init.tree<-as.list(init.tree)
-    init.tree$initial<-tapply(y, res$node.split[[NCOL(res$node.split)]], length) #table(res$node.split[[NCOL(res$node.split)]]) 
+    init.tree$initial<-tapply(y, res$node.split[[NCOL(res$node.split)]], length) #table(res$node.split[[NCOL(res$node.split)]])
     init.tree$tree<-as.data.frame(res$tree)
-    #init.tree$n<-tapply(y, res$node.split[[NCOL(res$node.split)]], length) #table(res$node.split[[NCOL(res$node.split)]]) 
+    #init.tree$n<-tapply(y, res$node.split[[NCOL(res$node.split)]], length) #table(res$node.split[[NCOL(res$node.split)]])
     init.tree$call<-Call
     init.tree$pruned<-FALSE
     class(init.tree)<-"REmrt"
@@ -185,20 +193,20 @@ REmrt <- function(formula, data, vi, c.pruning = 1, maxL = 5, minsplit = 6, cp =
     # Permutation test
     if (!is.null(perm)) {
       if(!is.numeric(perm) | length(perm) > 1) stop("perm needs to be a possitive integer")
-      Qps <- permuteRE(mf, nsplit = cp.row - 1, P = perm, 
-                        sss = sss, lookahead = lookahead, 
-                        minbucket = minbucket, minsplit = minsplit, 
-                        cp = cp,
-                        alpha.endcut = alpha.endcut, a = a,
-                        multi.start = multi.start, n.starts = n.starts)
+      Qps <- permuteRE(mf, nsplit = cp.row - 1, P = perm,
+                       sss = sss, lookahead = lookahead,
+                       minbucket = minbucket, minsplit = minsplit,
+                       cp = cp,
+                       alpha.endcut = alpha.endcut, a = a,
+                       multi.start = multi.start, n.starts = n.starts)
       pval.perm <- (sum(Qps >= Qb)+1)/(perm+1)#mean(Qps >= Qb)#this is gamma/B.
       res.f$pval.perm <- pval.perm
     }
-    
-    
-    
+
+
+
   }
   class(res.f) <- "REmrt"
   res.f
-  
+
 }

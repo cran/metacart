@@ -4,7 +4,7 @@
 \alias{oval_draw}
 \title{A function to draw an oval}
 \usage{
-oval_draw(plotobj, x, y, c, x.scale = 1, y.scale = 1, ...)
+oval_draw(plotobj, x, y, c, x.scale = 1, y.scale = 1, frequency = NULL, ...)
 }
 \arguments{
 \item{plotobj}{the obj to be plot}
@@ -18,6 +18,8 @@ oval_draw(plotobj, x, y, c, x.scale = 1, y.scale = 1, ...)
 \item{x.scale}{x.scale}
 
 \item{y.scale}{y.scale}
+
+\item{frequency}{frequency of nodes}
 }
 \value{
 a ggplot object

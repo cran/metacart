@@ -28,7 +28,7 @@ prednode_cpp <- function(x, newdata) {
 #' @param lookahead an argument indicating whether to apply the "look-ahead" strategy when fitting the tree
 #' @keywords internal
 #' @importFrom stats terms model.response
-#' 
+#'
 Xvalid_all <- function(mf, maxL, n.fold, minbucket, minsplit, cp, lookahead,
                        sss, alpha.endcut, a,
                        multi.start, n.starts){
@@ -38,7 +38,7 @@ Xvalid_all <- function(mf, maxL, n.fold, minbucket, minsplit, cp, lookahead,
     warning("The maximum number of split is too large")
     maxL <- N-1
   }
-  
+
   pred <- matrix(NA, nrow = N, ncol = maxL+1)
   inx <- sample(1:N)
   inx.xvalid <- as.numeric(cut(1:N, n.fold))
@@ -53,13 +53,13 @@ Xvalid_all <- function(mf, maxL, n.fold, minbucket, minsplit, cp, lookahead,
                                             cp = cp, lookahead = lookahead,alpha.endcut = alpha.endcut, a = a,
                                             multi.start = multi.start, n.starts = n.starts))
     }
-    
+
     yi.train <- model.response(fit.train$data)
     vi.train <- c(t(fit.train$data["(vi)"]))
     tau2 <- fit.train$tree$tau2
     nsplt <- nrow(fit.train$tree)
     # compute the effect size for all internal and terminal nodes
-    train.y <- .ComputeY(fit.train$node.split, yi.train, vi.train, tau2) 
+    train.y <- .ComputeY(fit.train$node.split, yi.train, vi.train, tau2)
     # predict the node membership for the test set
     test.nodes <- prednode_cpp(fit.train, test)
     # obtain the predicted effect size
@@ -72,7 +72,7 @@ Xvalid_all <- function(mf, maxL, n.fold, minbucket, minsplit, cp, lookahead,
     pred[inx.test, 1:nsplt] <- test.y
   }
   y <- model.response(mf)
-  if (!is.null(dim(pred))) { 
+  if (!is.null(dim(pred))) {
     x.error <- apply(pred,2, function(x) sum((y-x)^2)/sum((y-mean(y))^2))
     sdx.error <- apply(pred, 2, function(x)  sqrt(sum(((y-x)^2-mean((y-x)^2))^2))/sum((y-mean(y))^2))
   } else {  # root node with no splits
