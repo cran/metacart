@@ -15,7 +15,7 @@
 #' @importFrom stats terms model.response
 REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
                       alpha.endcut = 0.02, a = 50,
-                      multi.start=T, n.starts=3){
+                      multi.start=TRUE, n.starts=3){
   #===================  Error message  ======================#
   if (alpha.endcut < 0 | alpha.endcut > 1) {
     stop("alpha.endcut should range between 0 and 1")
@@ -81,14 +81,26 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
           first.splits <- lapply(list(mods[, k1]), function(x) make_first_split(x,
                                                                                 y, minbucket))
 
+
+
+
           second.splits <- lapply(list(k2), function(x) find_second_split(mods[,
                                                                                x], first.splits, y, vi, minbucket, minsplit))
+
+          #Idea solution: Check that the first split has more than one unique value in the child nodes.
+          #This also solves one and brakes the other problem
+          if(length(unique(first.splits[[1]]$childNodes[, second.splits[[1]]$split1[3]]))<=1) next
+
 
           tempQs <- sapply(1:length(second.splits), function(x) second.splits[[x]]$Q)
 
           x2.inx <- k2#old:which.max(tempQs)
           x1.inx <- k1#old:second.splits[[x2.inx]]$split1[1]
           tempQ2 <- second.splits[[1]]$Q #old
+
+
+
+
           if (tempQ2 > Dev) { #old: tempQ2 < Dev
             Dev <- tempQ2
             #old:cstar1 <- second.splits[[x2.inx]]$split1[2]
@@ -127,7 +139,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
                                                           collapse = "/"), collapse = " ")
             }
             if(k2%in%num_vars){
-              msplit2 <- paste(mods.names[k2], "<", cpt2, collapse = " ")
+              msplit2 <- paste(mods.names[k2], "<=", cpt2, collapse = " ")#< or <=?
             }else{
               #msplit2 <- paste(mods.names[mod2], "<", cpt2, collapse = " ")
               cstar2_cat <- levels(original_data[,k2])[1:(ceiling(cpt2)-1)]
@@ -164,7 +176,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
             cstar2 <- re_cutoff_SSS(y, vi, xk2[pleaf.inx2], cnode1, as.numeric(pl),
                                     a = 50,
                                     alpha.endcut = 0.02,
-                                    multi.start=T, n.starts=3)
+                                    multi.start=TRUE, n.starts=3)
 
             temp.node2 <- cnode1
             temp.node2[pleaf.inx2] <- ifelse( xk2[pleaf.inx2] < cstar2, 2*(i+1), 2*(i+1)+1)
@@ -221,7 +233,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
           cstar1 <- re_cutoff_SSS(y, vi, xk1, cnode, as.numeric(1),
                                   a = 50,
                                   alpha.endcut = 0.02,
-                                  multi.start=T, n.starts=3)
+                                  multi.start=TRUE, n.starts=3)
           cnode1 <- cnode
           cnode1 <- ifelse( xk1 < cstar1, 2*i, 2*i+1)
           temp1 <- comp_Qb_tau2(y, vi, cnode1)
@@ -278,12 +290,12 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
 
 
             temp <- find_two_cutoffs_on_one_var(y, vi, xk1, a, assump = "re",
-                                                multi.start = T, n.starts=3)
+                                                multi.start = TRUE, n.starts=3)
 
           } else {
             xk2 <- mods[, k2]
             temp <- find_two_cutoffs(y, vi, xk1, xk2, a, assump = "re",
-                                     multi.start = T)
+                                     multi.start = TRUE)
           }
           cstar1_tmp <- temp[3]
           cstar2_tmp <- temp[4]
@@ -345,7 +357,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
       }
     }
     if (is.infinite(Dev)) {
-      stop("no possible splits for look-ahead")
+      stop("No possible splits for look-ahead. Consider running the algorithm with lookahead = FALSE")
     } else {
       # sigma1 <- sigmas[mod1]; mu1 <- mus[mod1]
       # sigma2 <- sigmas[mod2]; mu2 <- mus[mod2]
@@ -447,7 +459,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
             cstar <- re_cutoff_SSS(y, vi, xk, cnode, as.numeric(pl),
                                    a = 50,
                                    alpha.endcut = 0.02,
-                                   multi.start=T, n.starts=3)
+                                   multi.start=TRUE, n.starts=3)
 
 
 
@@ -523,7 +535,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
         delta.Q <- abs(TQb - res.Qb[i])
       }
 
-      nodemark <- cbind(nodemark, new.node)
+      nodemark <- cbind(nodemark, new.node) #check here
       res.Qb <- c(res.Qb, TQb)
       res.tau2 <- c(res.tau2, Ttau2)
       res.split <- c(res.split, Tsplit)
@@ -596,7 +608,7 @@ REmrt_SSS <- function(mf, maxL, minbucket, minsplit, cp, lookahead,
             cstar <- re_cutoff_SSS(y, vi, xk, cnode, as.numeric(pl),
                                    a = 50,
                                    alpha.endcut = 0.02,
-                                   multi.start=T, n.starts=3)
+                                   multi.start=TRUE, n.starts=3)
             # print(cstar)
             temp.node <- cnode
             temp.node[pleaf.inx] <- ifelse( xk < cstar, 2*i, 2*i+1)

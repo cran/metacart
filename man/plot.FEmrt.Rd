@@ -22,3 +22,10 @@ The plot function uses the plot method from the package \pkg{ggplot2}
 For categorical variables we recommend to use short names for levels to avoid overlapping
 labels at split points.
 }
+\examples{
+set.seed(12345)
+data(dat.BCT2009)
+FEtree <- FEmrt(g ~ T1 + T2+ T4 + T25, vi = vi, data = dat.BCT2009, c.pruning = 0.5)
+plot(FEtree)
+
+}

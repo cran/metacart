@@ -4,10 +4,10 @@
 \alias{re.cutoff_cpp}
 \title{A function to find the split point}
 \usage{
-re.cutoff_cpp(g, vi, x, inx.s, cnode, minbucket)
+re.cutoff_cpp(est, vi, x, inx.s, cnode, minbucket)
 }
 \arguments{
-\item{g}{the effect size}
+\item{est}{the effect size}
 
 \item{vi}{the sampling variance}
 

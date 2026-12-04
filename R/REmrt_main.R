@@ -1,57 +1,57 @@
-#' Random effects meta-tree
+#' Random effects meta-regression tree
 #'
-#'A function to fit a random effects meta-tree
+#'A function to fit a random effects meta-regression tree
 #' @name REmrt
 #' @aliases REmrt
-#' @param formula A formula, with a response variable (usually the effect size) and the potential moderator variables but no interaction terms.
-#' @param vi sampling variance of the effect size.
-#' @param data A data frame of a meta-analytic data set, including the study effect sizes, sampling variance, and the potential moderators.
-#' @param c.pruning A non-negative scalar.The pruning parameter to prune the initial tree by the "c*standard-error" rule.
-#' @param maxL the maximum number of splits
-#' @param minsplit the minimum number of studies in a parent node before splitting
+#' @param formula a formula, with a response variable (the effect size yi) and the potential moderator variables, but no interaction terms.
+#' @param vi the sampling variance of the effect size.
+#' @param data a data frame of a meta-analytic data set with independent studies as rows, and as columns: the effect size, sampling variance, and the potential moderators.
+#' @param c.pruning the pruning parameter (a non-negative scalar), which is used to prune the initial tree by the "c*standard-error" rule.
+#' @param maxL the maximum number of splits.
+#' @param minsplit the minimum number of studies in a parent node before splitting.
 #' @param cp the stopping rule for the decrease of between-subgroups Q. Any split that does not decrease the between-subgroups Q is not attempted.
-#' @param xval the number of folds to perform the cross-validation
-#' @param minbucket the minimum number of the studies in a terminal node
-#' @param lookahead an argument indicating whether to apply the "look-ahead" strategy when fitting the tree
-#' @param sss boolean parameter indicating whether the SSS algorithm must be used.
+#' @param xval the number of folds to perform the cross-validation.
+#' @param minbucket the minimum number of the studies in a terminal node.
+#' @param lookahead an argument indicating whether to apply the "look-ahead" strategy when fitting the tree.
+#' @param sss a boolean parameter indicating whether the SSS algorithm must be used.
 #' @param alpha.endcut parameter used in the splitting algorithm to avoid the endcut preference problem.
 #' @param a parameter used in the sss to determine the slope of the logistic function that replaces the indicator function.
-#' @param multi.start boolean indicating whether multiple starts must be used
-#' @param n.starts number of multiple starts
+#' @param multi.start boolean indicating whether multiple starts must be used.
+#' @param n.starts the number of multiple starts.
 #' @param perm the number of permuted data sets, if NULL then no permutation test is performed.
-#' @param seed Seed used to obtain replicable results. Default = NULL.
-#' @param ... Additional arguments to be passed.
+#' @param seed the seed used to obtain replicable results. Default = NULL.
+#' @param ... additional arguments to be passed.
 #' @return \strong{If (a) moderator effect(s) is(are) detected, the function will return a list including the following objects:}
-#' @return tree: A data frame that represents the tree, with the Q-between and the residual heterogeneity (tau^2) after each split.
-#' @return n: The number of the studies in each subgroup
-#' @return moderators: the names of identified moderators
-#' @return Qb: The between-subgroups Q-statistic
-#' @return tau2: The estimate of the residual heterogeneity
-#' @return df: The degrees of freedom of the between-subgroups Q test
-#' @return pval.Qb: The p-value of the between-subgroups Q test
-#' @return g: The subgroup summary effect size, based on Hedges'g
-#' @return se: The standard error of subgroup summary effect size
-#' @return zval: The test statistic of the subgroup summary effect size
-#' @return pval: The p-value of the test statistic of the subgroup summary effect size
-#' @return ci.lb: The lower bound of the confidence interval
-#' @return ci.ub: The upper bound of the confidence interval
-#' @return call: The matched call
-#' @return cptable: The cross-validation table
-#' @return data: the data set subgrouped by the fitted tree
+#' @return tree: a data frame that represents the tree, with the Q-between and the residual heterogeneity (tau^2) after each split.
+#' @return n: the number of the studies in each subgroup.
+#' @return moderators: the names of identified moderators.
+#' @return Qb: the between-subgroups Q-statistic.
+#' @return tau2: the estimate of the residual heterogeneity.
+#' @return df: the degrees of freedom of the between-subgroups Q-test.
+#' @return pval.Qb: the p-value of the between-subgroups Q-test.
+#' @return est: the subgroup summary effect size.
+#' @return se: the standard error of subgroup summary effect size.
+#' @return zval: the test statistic of the subgroup summary effect size.
+#' @return pval: the p-value of the test statistic of the subgroup summary effect size.
+#' @return ci.lb: the lower bound of the confidence interval.
+#' @return ci.ub: the upper bound of the confidence interval.
+#' @return call: the matched call.
+#' @return cptable: the cross-validation table.
+#' @return data: the data set sub-grouped by the fitted tree.
 #' @return \strong{If no moderator effect is detected, the function will return a list including the following objects:}
-#' @return n: The total number of the studies
-#' @return Q: The Q-statistics for the heterogeneity test
-#' @return df: The degree of freedoms of the heterogeneity test
-#' @return pval.Q: The p-value for the heterogeneity test
-#' @return g: The summary effect size for all studies (i.e., the overall effect size)
-#' @return se: The standard error of the summary effect size
-#' @return zval: The test statistic of the summary effect size
-#' @return pval: The p-value for the test statistic of the summary effect size
-#' @return ci.lb: The lower bound of the confidence interval for the summary effect size
-#' @return ci.ub: The upper bound of the confidence interval for the summary effect size
-#' @return formula: The formula provided as input.
-#' @return call: The matched call
-#' @return initial.tree: The initial tree obtained before pruning.
+#' @return n: the total number of the studies.
+#' @return Q: the Q-statistic for the heterogeneity test.
+#' @return df: the degrees of freedom of the heterogeneity test.
+#' @return pval.Q: the p-value for the heterogeneity test.
+#' @return est: the summary effect size for all studies (i.e., the overall effect size).
+#' @return se: the standard error of the summary effect size.
+#' @return zval: the test statistic of the summary effect size.
+#' @return pval: the p-value for the test statistic of the summary effect size.
+#' @return ci.lb: the lower bound of the confidence interval for the summary effect size.
+#' @return ci.ub: the upper bound of the confidence interval for the summary effect size.
+#' @return formula: the formula provided as input.
+#' @return call: the matched call.
+#' @return initial.tree: the initial tree obtained before pruning.
 #' @examples
 #' #set.seed is required to obtain the same tree
 #' #due to the use of a probabilistic algorithm for pruning
@@ -95,13 +95,19 @@ REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp =
   }
 
   #Warning using SSS with categorical variables:
-  # if(sss==TRUE){
-  #   mods.names <-  labels(terms(mf))
-  #   mods <- mf[mods.names]
-  #   if(any(!sapply(mods, is.numeric)==TRUE)){
-  #     warning("The categorical variables have been transformed into numerical variables. If you included a nominal variable with more than 2 categories, consider removing it from the model", call. = FALSE)
-  #   }
-  # }
+  if(sss==TRUE){
+    mods.names <-  labels(terms(mf))
+
+    for (i in 1:length(mods.names)) {
+      if(is.character(mf[,mods.names[i]])){
+        mf[,mods.names[i]] <- as.factor(mf[,mods.names[i]])
+
+        warning(paste0("The variable ",mods.names[i]," has been transformed to factor"), call. = FALSE)
+      }
+    }
+
+  }
+
 
 
   #---    use x-validation to decide the size of the tree    ---#
@@ -131,13 +137,13 @@ REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp =
     C <- sum(wts) - sum(wts^2)/sum(wts)
     tau2 <- max(0, (Q-df)/C)
     vi.star <- vi + tau2
-    g <- sum(y/vi.star)/sum(1/vi.star)
+    est <- sum(y/vi.star)/sum(1/vi.star)
     pval.Q <- pchisq(Q, df, lower.tail = FALSE)
     se <- 1/sqrt(sum(1/vi.star))
-    zval <- g/se
+    zval <- est/se
     pval <- pnorm(abs(zval), lower.tail=FALSE)*2
-    ci.lb <- g - qnorm(0.975)*se
-    ci.ub <- g + qnorm(0.975)*se
+    ci.lb <- est - qnorm(0.975)*se
+    ci.ub <- est + qnorm(0.975)*se
     res <- REmrt_GS_(mf, maxL = maxL, minsplit = minsplit, cp = cp, minbucket = minbucket, lookahead = lookahead)
     init.tree<-res$tree
     init.tree<-as.list(init.tree)
@@ -148,7 +154,7 @@ REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp =
     init.tree$pruned<-FALSE
     class(init.tree)<-"REmrt"
     res.f <- list(n = n ,  Q = Q,
-                  df = df, pval.Q = pval.Q, tau2 = tau2, g = g, se = se, zval = zval,
+                  df = df, pval.Q = pval.Q, tau2 = tau2, est = est, se = se, zval = zval,
                   pval = pval, ci.lb = ci.lb, ci.ub = ci.ub, call = Call, data = mf, cptable = cv.res, initial.tree = init.tree, formula = formula)
   } else{
     y <- model.response(mf)
@@ -167,15 +173,15 @@ REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp =
     subnodes <- res$node.split[[cp.row]]
     wy.star <- y/vi.star
     n <- tapply(y, subnodes, length)
-    g <- tapply(wy.star, subnodes, sum)/tapply(1/vi.star, subnodes, sum)
+    est <- tapply(wy.star, subnodes, sum)/tapply(1/vi.star, subnodes, sum)
     df <- cp.row - 1
     Qb <- res$tree$Qb[cp.row]
     pval.Qb <- pchisq(Qb, df, lower.tail = FALSE)
     se <- tapply(vi.star, subnodes, function(x) sqrt(1/sum(1/x)))
-    zval <- g/se
+    zval <- est/se
     pval <- pnorm(abs(zval),lower.tail=FALSE)*2
-    ci.lb <- g - qnorm(0.975)*se
-    ci.ub <- g + qnorm(0.975)*se
+    ci.lb <- est - qnorm(0.975)*se
+    ci.ub <- est + qnorm(0.975)*se
     mod.names <- unique(prunedTree$mod[!is.na(prunedTree$mod)])
     mf$term.node <- subnodes
     init.tree<-res$tree
@@ -187,7 +193,7 @@ REmrt <- function(formula, data, vi, c.pruning = 0, maxL = 5, minsplit = 6, cp =
     init.tree$pruned<-FALSE
     class(init.tree)<-"REmrt"
     res.f<- list(tree =  prunedTree, n = n, moderators =  mod.names, Qb = Qb, tau2 = tau2, df = df, pval.Qb = pval.Qb,
-                 g = g, se = se, zval =zval, pval = pval, ci.lb = ci.lb,
+                 est = est, se = se, zval =zval, pval = pval, ci.lb = ci.lb,
                  ci.ub = ci.ub, call = Call, cptable = cv.res, cpt = res$cpt,
                  data = mf, initial.tree = init.tree, formula = formula)
     # Permutation test

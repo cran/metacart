@@ -8,6 +8,13 @@
 #' @param x A REmrt object.
 #' @param ... Additional arguments to pass.
 #' @return A plot visualizing an RE meta-tree
+#'
+#' @examples
+#' set.seed(12345)
+#' data(dat.BCT2009)
+#' REtree <- REmrt(g ~ T1 + T2+ T4 +T25, vi = vi, data = dat.BCT2009, c.pruning = 0)
+#' plot(REtree)
+#'
 #' @import ggplot2
 #' @import gridExtra
 #' @export
@@ -15,9 +22,9 @@ plot.REmrt <- function(x, ...){
   if (length(x$n) < 2) {
     if(!is.null(x$initial)){
       #plot initial tree
-      
+
       x$n<-x$initial
-      
+
       # transparent theme of ggplot2
       transparent_theme <- ggplot2::theme(
         axis.line = element_blank(),
@@ -47,30 +54,30 @@ plot.REmrt <- function(x, ...){
         panel.grid.minor = element_blank(),
         plot.background = element_blank()
       )
-      
-      
+
+
       y <- NULL
       term.node <- NULL
       yi <- NULL
       leaf.no <- NULL
-      
+
       # rows<-grep("<", x$split)
       # for (i in rows) {
       #   x$split[i]<-paste0(substr(x$split[i], 1, unlist(gregexpr('<', x$split[i]))+1), " " ,round(as.numeric(substr(x$split[i], unlist(gregexpr('<', x$split[i]))+2, nchar(x$split[i]))),2))
       # }
-      
-      
-      
+
+
+
       tree <- data.frame(Qb=x$Qb, tau2=x$tau2, split=x$split, mod=x$mod, pleaf=x$pleaf)
       tree <- tree[!is.na(tree$pleaf), ]
       # first, grow the tree from the root node with order and
       # find out the order of terminal nodes
       count <- 1
       nodes <- data.frame(leaf=1, pleaf=0, x=0, y=0, w=1)
-      
+
       for(pleaf in tree$pleaf) {
         pleaf_row <- nodes[nodes$leaf == pleaf, ]
-        
+
         # Add left child.
         count <- count + 1
         # reduce the width in half, in order to calculate the
@@ -101,9 +108,9 @@ plot.REmrt <- function(x, ...){
       # Add split conditions
       nodes$split = NA
       nodes$split[tree$pleaf] = as.character(tree$split)
-      
-      
-      
+
+
+
       # Second, find the new x.coordinates
       nodes$x.new <- rep(NA, nrow(nodes))
       # fix the x.coord for terminal nodes
@@ -123,20 +130,20 @@ plot.REmrt <- function(x, ...){
       }
       # replace the x.coord
       nodes$x <- nodes$x.new
-      
-      
+
+
       config.leaf_width_scale <- 0.9
-      
+
       # find the good size for the ovals representing nodes
       # half of the minimun distance between adjacent node centroids
       x.scale <- config.leaf_width_scale / 2 *
         min(sapply(split(nodes[-1, ]$x,f =nodes[-1, ]$y), function(x) min(diff(sort(x)))))
       y.scale <- x.scale*diff(range(nodes$y))/diff(range(nodes$x))
-      
-      
+
+
       # Build the plot
       vis <- ggplot()
-      
+
       # Add lines first
       for(i in 1:nrow(nodes)){
         node <- nodes[i, ]
@@ -149,21 +156,21 @@ plot.REmrt <- function(x, ...){
                                y = c(node$y, parent$y))
         vis <- vis + geom_line(data = data_line, aes(x, y), color = "black")
       }
-      
+
       config.branch_text_left_dx = -0.2
       config.branch_text_right_dx = 0.2
       config.branch_text_left = "Yes"
       config.branch_text_right = "No"
       config.branch_text_size = 3
-      
+
       config.leaf_oval_ratio = 1.3
       config.leaf_text_size = 5
-      
+
       config.split_text_dy = -0.33
       config.split_text_size = 3
-      config.split_label = T
-      
-      
+      config.split_label = TRUE
+
+
       for (i in 1:nrow(nodes)) {
         node <- nodes[i, ]
         parent = nodes[nodes$leaf == node$pleaf,]
@@ -175,11 +182,11 @@ plot.REmrt <- function(x, ...){
             label = paste("K =",node$leaf.no),
             size = config.leaf_text_size
           )
-        
+
         # The height difference between two levels is used as a baseline
-        
+
         h = 1
-        
+
         # Add split conditions in case it's a splitting node
         if(!is.na(node$split)){
           dy <- h * config.split_text_dy
@@ -193,8 +200,8 @@ plot.REmrt <- function(x, ...){
               size = config.split_text_size
             )
         }
-        
-        
+
+
         # Add `yes/no`` text in branch lines
         # Calculate offset of text, to avoid overlapping lines of branch.
         dx = h * ifelse(node$leaf %% 2 == 0,
@@ -214,17 +221,17 @@ plot.REmrt <- function(x, ...){
             size = config.branch_text_size
           )
       }
-      
+
       vis <- vis + transparent_theme
-      
-      
+
+
       vis
-      
-      
-      
-      
-      
-      
+
+
+
+
+
+
     }else{
       stop("no tree was detected")
     }
@@ -263,13 +270,13 @@ plot.REmrt <- function(x, ...){
     term.node <- NULL
     yi <- NULL
     leaf.no <- NULL
-    
+
     #Rounding change:
     rows<-grep("<", x$tree$split)
     for (i in rows) {
       x$tree$split[i]<-paste0(substr(x$tree$split[i], 1, unlist(gregexpr('<', x$tree$split[i]))+1), " " ,round(as.numeric(substr(x$tree$split[i], unlist(gregexpr('<', x$tree$split[i]))+2, nchar(x$tree$split[i]))),2))
     }
-    
+
     tree <- x$tree
     tree <- tree[!is.na(tree$pleaf), ]
     # first, grow the tree from the root node with order and
@@ -367,9 +374,9 @@ plot.REmrt <- function(x, ...){
 
     config.split_text_dy = -0.33
     config.split_text_size = 3
-    config.split_label = T
+    config.split_label = TRUE
 
-    
+
     for (i in 1:nrow(nodes)) {
       node <- nodes[i, ]
       parent = nodes[nodes$leaf == node$pleaf,]
@@ -383,7 +390,7 @@ plot.REmrt <- function(x, ...){
         )
 
       # The height difference between two levels is used as a baseline
-      
+
       h = 1
 
       # Add split conditions in case it's a splitting node
@@ -441,7 +448,7 @@ plot.REmrt <- function(x, ...){
     )
     p <- p + scale_x_discrete(limits = as.factor(term$leaf))
     # # can be adjusted in future
-    
+
     if(!is.null(x$boot_tau2)){
       #With bootstrap results
       CI.ratio = 2* (max(yi) - min(yi))/(max(nodes[, ]$x) - min(nodes[, ]$x))
@@ -452,22 +459,22 @@ plot.REmrt <- function(x, ...){
         x.coord2 = nodes[i, ]$x
         # node names need to be changed for x$se
         p <- CI_draw(p, x = x.coord2, y = y.coord2, b = 1.96* x$boot_res[i,"se"], a = 1.96* x$boot_res[i,"se"]/CI.ratio) #a and b determine the size of the diamonds. If we want same height, use for example a = 1.96*max(1.96* x$boot_res[i,"se"])/CI.ratio)
-        
+
       }
-      
+
     }else{
       #Without bootstrap results
       CI.ratio = 2* (max(yi) - min(yi))/(max(nodes[, ]$x) - min(nodes[, ]$x))
       for (i in unique(x$data$term.node)) {
         i <- as.character(i)
-        y.coord2 = x$g[i]
+        y.coord2 = x$est[i]
         x.coord2 = nodes[i, ]$x
         # node names need to be changed for x$se
         p <- CI_draw(p, x = x.coord2, y = y.coord2, b = 1.96* x$se[i], a = 1.96* x$se[i]/CI.ratio) #a and b determine the size of the diamonds. If we want same height, use for example a = 1.96*max(x$se[i])/CI.ratio)
-        
+
       }
     }
-    
+
 
 
 
@@ -483,7 +490,7 @@ plot.REmrt <- function(x, ...){
     # X:    viewport
     # O:    gridExtra
 
-    grid.arrange(vis, p, nrow = 2, as.table=T, heights = c(3,1))
+    grid.arrange(vis, p, nrow = 2, as.table=TRUE, heights = c(3,1))
 
   }
 }

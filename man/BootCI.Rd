@@ -2,25 +2,30 @@
 % Please edit documentation in R/BootstrapCIfunctions.R
 \name{BootCI}
 \alias{BootCI}
-\title{This functions performs bootstrap to compute the confidence intervals for the subgroup effect size estimates.
+\title{This functions performs the bootstrap to compute the confidence intervals for the subgroup effect size estimates.
 This function is only applicable to Random effects metaregression trees with 2 terminal nodes or more.}
 \usage{
-BootCI(Metatree, nboot = 50)
+BootCI(Metatree, nboot = 50, sss = NULL, lookahead = NULL)
 }
 \arguments{
 \item{Metatree}{fitted tree of class \code{REmrt}.}
 
 \item{nboot}{number of bootstrap samples.}
+
+\item{sss}{logical, if TRUE, the split-sample strategy is used to fit the tree. Default is NULL, which means that the function will use the value from the fitted tree.}
+
+\item{lookahead}{logical, if TRUE, the lookahead strategy is used to fit. Default is NULL, which means that the function will use the value from the fitted tree.}
 }
 \value{
 tree containing the input tree, the Bootstrap estimates for the effect sizes and standard errors, Bootstrap estimate for tau2, and the Bootstrap bias correction.
 }
 \description{
-This functions performs bootstrap to compute the confidence intervals for the subgroup effect size estimates.
-This function is only applicable to Random effects metaregression trees with 2 terminal nodes or more.
+The sss and lookahead parameters should only be used if you want to override the values used in the original call to the REmrt function (saved in the fitted tree). If you want to use the same values as in the fitted tree, leave them as NULL.
+If sss and lookahead were not specified in the original call, the default values are assigned. This is sss = TRUE and lookahead = TRUE.
+Note: Be aware that with sss and lookahead set to TRUE, the algorithm requires more computational time.
 }
 \examples{
-set.seed(12345) 
+set.seed(12345)
 data(dat.BCT2009)
 library(Rcpp)
 REtree <- REmrt(g ~ T1 + T2+ T4 +T25, vi = vi, data = dat.BCT2009, c.pruning = 0)

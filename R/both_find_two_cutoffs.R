@@ -1,6 +1,6 @@
 find_two_cutoffs <- function(y, vi, xk1, xk2, a, assump,
                              alpha.endcut = 0.02,
-                             multi.start=T, n.starts=3){
+                             multi.start=TRUE, n.starts=3){
   fn1 <- function(x) {
     compute_Qb_two_splits(y, vi, xk1, xk2, x[1], x[2], a,
                           splitfrom = "left", assump)
@@ -9,9 +9,9 @@ find_two_cutoffs <- function(y, vi, xk1, xk2, a, assump,
     compute_Qb_two_splits(y, vi, xk1, xk2, x[1], x[2], a,
                           splitfrom = "right", assump)
   }
-  LB1 <- quantile(xk1, probs = alpha.endcut); UB1 <- quantile(xk1, probs =1-alpha.endcut); 
-  LB2 <- quantile(xk2, probs = alpha.endcut); UB2 <- quantile(xk2, probs =1-alpha.endcut); 
-  if(multi.start == T) {
+  LB1 <- quantile(xk1, probs = alpha.endcut); UB1 <- quantile(xk1, probs =1-alpha.endcut);
+  LB2 <- quantile(xk2, probs = alpha.endcut); UB2 <- quantile(xk2, probs =1-alpha.endcut);
+  if(multi.start == TRUE) {
     Q.min <- 1e15
     for (b in 1:n.starts) {
       rstart1 <- runif(1, LB1, UB1)
@@ -32,7 +32,7 @@ find_two_cutoffs <- function(y, vi, xk1, xk2, a, assump,
       }
     }
     return(res)
-    
+
   } else {
     rstart1 <- runif(1, LB1, UB1)
     rstart2 <- runif(1, LB2, UB2)
@@ -51,7 +51,7 @@ find_two_cutoffs <- function(y, vi, xk1, xk2, a, assump,
 
 find_two_cutoffs_on_one_var <- function(y, vi, xk1, a, assump,
                                         alpha.endcut = 0.02,
-                                        multi.start=T, n.starts=3){
+                                        multi.start=TRUE, n.starts=3){
   LB1 <- quantile(xk1, probs = alpha.endcut); UB1 <- quantile(xk1, probs =1-alpha.endcut)
   if (UB1 - LB1 < alpha.endcut) {
     return(c(NA, Inf ,NA))
@@ -59,8 +59,8 @@ find_two_cutoffs_on_one_var <- function(y, vi, xk1, a, assump,
     fn2 <- function(x) {
       compute_Qb_two_splits(y, vi, xk1, xk1, x[1], x[2], a,
                             splitfrom = "right", assump)
-    } 
-    if(multi.start == T) {
+    }
+    if(multi.start == TRUE) {
       Q.min <- 1e15
       for (b in 1:n.starts) {
         rstart1 <- runif(1, LB1, UB1 - alpha.endcut)
@@ -75,7 +75,7 @@ find_two_cutoffs_on_one_var <- function(y, vi, xk1, a, assump,
         }
       }
       return(res)
-      
+
     } else {
       rstart1 <- runif(1, LB1, UB1 - alpha.endcut)
       rstart2 <- runif(1, rstart1 + alpha.endcut, UB1)
@@ -83,10 +83,10 @@ find_two_cutoffs_on_one_var <- function(y, vi, xk1, a, assump,
                           ui = cbind(c(-1,1,0,-1,0),c(1,0,1,0,-1)),
                           ci = c(alpha.endcut, LB1, LB1, -UB1, -UB1))
       return(c(3, res2$value, res2$par))
-      
+
     }
   }
-  
+
 }
 
 compute_Qb_two_splits <- function(y, vi, xk1, xk2, cpt1, cpt2, a,
@@ -105,7 +105,7 @@ compute_Qb_two_splits <- function(y, vi, xk1, xk2, cpt1, cpt2, a,
     i.m <- i1.l*i2.r
     i.r <- i1.r
   }
-  
+
   Q.l <- comp_Q_within(y, vi, i.l)
   Q.m <- comp_Q_within(y, vi, i.m)
   Q.r <- comp_Q_within(y, vi, i.r)
@@ -113,16 +113,16 @@ compute_Qb_two_splits <- function(y, vi, xk1, xk2, cpt1, cpt2, a,
     C.l <- comp_C(vi, i.l)
     C.m <- comp_C(vi, i.m)
     C.r <- comp_C(vi, i.r)
-    tau2 <-  (sum(c(Q.l, Q.m, Q.r), na.rm = T) - df)/(sum(1/vi) - sum(c(C.l, C.m, C.r), na.rm = T))
+    tau2 <-  (sum(c(Q.l, Q.m, Q.r), na.rm = TRUE) - df)/(sum(1/vi) - sum(c(C.l, C.m, C.r), na.rm = TRUE))
     tau2 <- max(tau2,0)
     vi.star <- vi + tau2
     Qstar.l <- comp_Q_within(y, vi.star, i.l)
     Qstar.m <- comp_Q_within(y, vi.star, i.m)
     Qstar.r <- comp_Q_within(y, vi.star, i.r)
-    Q.between <- sum(y^2/vi.star) - (sum(y/vi.star))^2/sum(1/vi.star) - sum(c(Qstar.l, Qstar.r, Qstar.m), na.rm = T)
-    
+    Q.between <- sum(y^2/vi.star) - (sum(y/vi.star))^2/sum(1/vi.star) - sum(c(Qstar.l, Qstar.r, Qstar.m), na.rm = TRUE)
+
   } else { # checked
-    Q.between <- sum(y^2/vi) - (sum(y/vi))^2/sum(1/vi) - sum(c(Q.l, Q.m, Q.r), na.rm = T)
+    Q.between <- sum(y^2/vi) - (sum(y/vi))^2/sum(1/vi) - sum(c(Q.l, Q.m, Q.r), na.rm = TRUE)
   }
   -Q.between
 }

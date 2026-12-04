@@ -2,17 +2,17 @@
 using namespace Rcpp;
 
 //' Compute re Q for different values of tau2
-//' 
-//' @param x1 the effect size g in the unsplit leaves
+//'
+//' @param x1 the effect size est in the unsplit leaves
 //' @param x2 the sampling variance vi in the unsplit leaves
 //' @param x3 the labels of nodes in the unsplit leaves
 //' @param x4 tau2
-//' @param x5 the effect size g in the parent leaf
+//' @param x5 the effect size est in the parent leaf
 //' @param x6 the sampling variance vi in the parent leaf
 //' @param xuni the unique labels in the unsplit leaves
 //' @keywords internal
 // [[Rcpp::export(".compute_re_Q_")]]
-NumericVector compute_re_Q_(NumericVector x1,NumericVector x2, 
+NumericVector compute_re_Q_(NumericVector x1,NumericVector x2,
                                NumericVector x3,NumericVector x4,
                                NumericVector xuni,
                                NumericVector x5,NumericVector x6){
@@ -44,7 +44,7 @@ NumericVector compute_re_Q_(NumericVector x1,NumericVector x2,
       SumWYleft = SumWYleft + tempWY;
       SumWleft = SumWleft + tempW;
       SumWY2byW = SumWY2byW + pow(tempWY,2)/tempW;
-    } 
+    }
     SWYoleaf.push_back(SumWYleft);
     SWoleaf.push_back(SumWleft);
     SWY2byWoleaf.push_back(SumWY2byW);
@@ -76,7 +76,7 @@ NumericVector compute_re_Q_(NumericVector x1,NumericVector x2,
     res.push_back(
       pow(SumWYpleaf[j]-CumsumWYpleaf[j],2)/(SumWpleaf[j]-CumsumWpleaf[j])+SWY2byWoleaf[j]+pow(CumsumWYpleaf[j],2)/CumsumWpleaf[j]-pow(tempSSWY,2)/tempSSW);
     }
-  
+
   return res;
 }
 

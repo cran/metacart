@@ -2,7 +2,7 @@
 % Please edit documentation in R/FEmrt_main.R
 \name{FEmrt}
 \alias{FEmrt}
-\title{Fixed effect meta-tree}
+\title{Fixed effect meta-regression tree}
 \usage{
 FEmrt(
   formula,
@@ -11,118 +11,112 @@ FEmrt(
   subset,
   c.pruning = 0.5,
   perm = NULL,
-  sss = FALSE,
-  lookahead = FALSE,
   cp = 1e-04,
   maxdepth = 10L,
   minsplit = 6,
   xval = 10,
   minbucket = 3,
-  a = 50,
   alpha.endcut = 0.02,
-  multi.start = T,
+  multi.start = TRUE,
   n.starts = 3,
   ...
 )
 }
 \arguments{
-\item{formula}{A formula, with an outcome variable (usually the effect size) and the potential moderator variables but no interaction terms.}
+\item{formula}{a formula, with an outcome variable (usually the effect size) and the potential moderator variables but no interaction terms.}
 
-\item{data}{A data frame of a meta-analytic data set, including the study effect sizes, sampling variance, and the potential moderators.}
+\item{data}{a data frame of a meta-analytic data set, including the study effect sizes, sampling variance, and the potential moderators.}
 
-\item{vi}{sampling variance of the effect size.}
+\item{vi}{the sampling variance of the effect size.}
 
-\item{subset}{optional expression that selects only a subset of the rows of the data.}
+\item{subset}{an optional expression that selects only a subset of the rows of the data.}
 
-\item{c.pruning}{A non-negative scalar.The pruning parameter to prune the initial tree by the "c*standard-error" rule.}
+\item{c.pruning}{a non-negative scalar.The pruning parameter to prune the initial tree by the "c*standard-error" rule.}
 
 \item{perm}{the number of data sets to permute for the permutation test. If set as NULL, then perumuation test will not be performed}
 
-\item{sss}{boolean indicating whether the SSS strategy is used or not.}
-
-\item{lookahead}{a boolean argument indicating whether to apply the "look-ahead" strategy when fitting the tree}
-
-\item{cp}{complexity parameter as in rpart.}
+\item{cp}{the complexity parameter as in rpart.}
 
 \item{maxdepth}{set the maximum depth of any node of the final tree, with the root node counted as depth 0}
 
 \item{minsplit}{the minimum number of observations that must exist in a node in order for a split to be attempted.}
 
-\item{xval}{number of cross-validations.}
+\item{xval}{the number of cross-validations.}
 
 \item{minbucket}{the minimum number of observations in any terminal <leaf> node.}
 
-\item{a}{parameter used in the sss to determine the slope of the logistic function that replaces the indicator function.}
+\item{alpha.endcut}{the parameter used in the splitting algorithm to avoid the endcut preference problem.}
 
-\item{alpha.endcut}{parameter used in the splitting algorithm to avoid the endcut preference problem.}
+\item{multi.start}{a boolean indicating whether multiple starts must be used}
 
-\item{multi.start}{boolean indicating whether multiple starts must be used}
+\item{n.starts}{the number of multiple starts}
 
-\item{n.starts}{number of multiple starts}
-
-\item{...}{Additional arguments passed to the tree growing algorithm based on \pkg{rpart}.}
+\item{...}{additional arguments passed to the tree growing algorithm based on \pkg{rpart}.}
 }
 \value{
 \strong{If (a) moderator effect(s) is(are) detected, the function will return a \code{FEmrt} object including the following components:}
 
-tree: The pruned tree that represents the moderator effect(s) and interaction effect(s) between them.
+tree: the pruned tree that represents the moderator effect(s) and interaction effect(s) between them.
 
-n: The number of the studies in each subgroup
+n: the number of the studies in each subgroup
 
-Qb: The between-subgroups Q-statistic
+Qb: the between-subgroups Q-statistic
 
-df: The degree of freedoms of the between-subgroups Q test
+df: the degree of freedoms of the between-subgroups Q test
 
-pval.Qb: The p-value of the between-subgroups Q test
+pval.Qb: the p-value of the between-subgroups Q test
 
-Qw: The within-subgroup Q-statistic in each subgroup
+Qw: the within-subgroup Q-statistic in each subgroup
 
-g: The subgroup summary effect size, based on Hedges'g
+est: the subgroup summary effect size.
 
-se: The standard error of the subgroup summary effect size
+se: the standard error of the subgroup summary effect size
 
-zval: The test statistic of the subgroup summary effect size
+zval: the test statistic of the subgroup summary effect size
 
-pval: The p-value for the test statistics of the subgroup summary effect size
+pval: the p-value for the test statistics of the subgroup summary effect size
 
-ci.lb: The lower bound of the confidence interval
+ci.lb: the lower bound of the confidence interval
 
-ci.ub: The upper bound of the confidence interval
+ci.ub: the upper bound of the confidence interval
 
-call: The matched call
+call: the matched call
 
 \strong{If no moderator effect is detected, the function will return a \code{FEmrt} object including the following components:}
 
-n: The total number of the studies
+n: the total number of the studies
 
-Q: The Q-statistic of the heterogeneity test
+Q: the Q-statistic of the heterogeneity test
 
-df: The degrees of freedom of the heterogeneity test
+df: the degrees of freedom of the heterogeneity test
 
-pval.Q: The p-value of the heterogeneity test
+pval.Q: the p-value of the heterogeneity test
 
-g: The summary effect size for all studies
+est: the summary effect size for all studies
 
-se: The standard error of the summary effect size
+se: the standard error of the summary effect size
 
-zval: The test statistic of the summary effect size
+zval: the test statistic of the summary effect size
 
-pval: The p-value of the test statistic of the summary effect size
+pval: the p-value of the test statistic of the summary effect size
 
-ci.lb: The lower bound of the confidence interval for the summary effect size
+ci.lb: the lower bound of the confidence interval for the summary effect size
 
-ci.ub: The upper bound of the confidence interval for the summary effect size
+ci.ub: the upper bound of the confidence interval for the summary effect size
 
-formula: The formula provided as input.
+formula: the formula provided as input.
 
-call: The matched call
+call: the matched call
+
+initial.tree: the initial tree obtained before pruning.
 }
 \description{
-A function to fit fixed effect meta-trees to meta-analytic data.
+A function to fit fixed effect meta-regression trees to meta-analytic data.
 The model is assuming a fixed effect within subgroups and between subgroups.
 The tree growing process is equivalent to the approach described in Li et al. (2017) using fixed effect weights in the function \pkg{rpart()} developed by Therneau, Atkinson & Ripley (2014).
 }
 \examples{
+set.seed(12345)
 data(dat.BCT2009)
 library(Rcpp)
 FEtree <- FEmrt(g ~ T1 + T2+ T4 + T25, vi = vi, data = dat.BCT2009, c.pruning = 0.5)

@@ -2,18 +2,20 @@ FEpartitionSSS<- function(y, vi, mods, pnode, inx.within.node,
                           split.candidate,  minsplit, maxdepth, cp,
                           a, alpha.endcut, multi.start, n.starts) {
   # y: the effect size
-  # vi: the sample variance 
+  # vi: the sample variance
   # mods: the data.frame of moderators
   # pnode: an integer indicating the label of the root node, usually equal to one
   # inx.within.node: rows within the root node
   # split.candidate: the candidate for splitting moderators
-  # 
-  
-  a = a;
-  alpha.endcut = alpha.endcut
-  multi.start = multi.start
-  n.starts = n.starts
-  
+  #
+  #04/08/2026: TODO: We need to stop the partition if all xk are the same.
+  #Attempt to fix it. fe_cutoff_SSS returns NULL when xk is constant.
+
+  a <- a
+  alpha.endcut <- alpha.endcut
+  multi.start <- multi.start
+  n.starts <- n.starts
+
   # base case
   if (length(y) <  minsplit | length(split.candidate) == 0 | pnode >= 2^maxdepth) {
     terminalNode <- c(pnode, length(y), sum(y^2/vi) - (sum(y/vi))^2/sum(1/vi),
@@ -38,7 +40,7 @@ FEpartitionSSS<- function(y, vi, mods, pnode, inx.within.node,
       }
       temp <- fe_cutoff_SSS(y, vi, xk.ord, a = a ,
                             alpha.endcut = alpha.endcut,
-                            multi.start = multi.start, 
+                            multi.start = multi.start,
                             n.starts = n.starts)
       if (is.null(temp)) {
         Dev.new <- -Inf
@@ -54,7 +56,7 @@ FEpartitionSSS<- function(y, vi, mods, pnode, inx.within.node,
         } else {
           c.star <- names(xk.rank[xk.rank <= temp[1]])
           msplit <- paste(k, "=", paste(c.star, collapse = "/"), collapse = " ")
-          
+
         }
         mod <- k
         inx.left <- xk.ord < temp[1]
@@ -83,19 +85,19 @@ FEpartitionSSS<- function(y, vi, mods, pnode, inx.within.node,
                                new.split.candidate.left,  minsplit, maxdepth, cp,
                                a, alpha.endcut, multi.start, n.starts)
       res.right <- FEpartitionSSS(y[inx.right], vi[inx.right], mods[inx.right, ],
-                                pnode*2 + 1, inx.within.node.right, 
+                                pnode*2 + 1, inx.within.node.right,
                                 new.split.candidate.right,  minsplit, maxdepth, cp,
                                 a, alpha.endcut, multi.start, n.starts)
-      list(rbind(data.frame(pnode = pnode, No. = length(y),
+      return(list(rbind(data.frame(pnode = pnode, No. = length(y),
                             left.No. = sum(inx.left), right.No. = sum(inx.right),
                             Q = Q, delQ = Dev, d = d, wt = wt, var = mod, split = msplit,
                             stringsAsFactors = FALSE),
                  res.left[[1]],
-                 res.right[[1]]), 
+                 res.right[[1]]),
            do.call(c, list(nodes, res.left[[2]], res.right[[2]])),
            do.call(c, list(list(c.star), res.left[[3]], res.right[[3]])),
-           rbind(res.left[[4]], res.right[[4]]))
-      
+           rbind(res.left[[4]], res.right[[4]])))
+
     }
   }
 }
@@ -103,7 +105,7 @@ FEpartitionSSS<- function(y, vi, mods, pnode, inx.within.node,
 FEpartitionSSS.wrapper <- function(mf, minsplit = 6, maxdepth = 4, cp,
                                    a = 50,
                                    alpha.endcut = 0.02,
-                                   multi.start=T, n.starts=3){
+                                   multi.start=TRUE, n.starts=3){
   # Returns:
   # list1: the tree frame
   # list2: the distributed rows in terminal nodes
@@ -118,9 +120,9 @@ FEpartitionSSS.wrapper <- function(mf, minsplit = 6, maxdepth = 4, cp,
   split.candidate <- split.candidate[apply(mods, 2, function(x) length(unique(x))) >= 2]
   totalQ <- sum(y^2/vi) - (sum(y/vi))^2/sum(1/vi)
   res <- FEpartitionSSS(y, vi, mods, pnode = 1, inx.within.node = inx.within.node,
-                        split.candidate = split.candidate,  minsplit = minsplit, 
+                        split.candidate = split.candidate,  minsplit = minsplit,
                         maxdepth = maxdepth, cp = 0,
-                        a = a, alpha.endcut = alpha.endcut, 
+                        a = a, alpha.endcut = alpha.endcut,
                         multi.start = multi.start, n.starts = n.starts)
   if(is.null(res[[1]])) {res} else {
     res.path <- fe_find_pruning_path(res)
@@ -130,12 +132,12 @@ FEpartitionSSS.wrapper <- function(mf, minsplit = 6, maxdepth = 4, cp,
     } else {
       cp.lb <- 0
     }
-    
-    res <- fe_prune(res.path, cp.lb) 
+
+    res <- fe_prune(res.path, cp.lb)
     #res[[1]]$cp[res[[1]]$cp == cp.lb] <- cp
-    res    
+    res
   }
-  
+
 }
 
 

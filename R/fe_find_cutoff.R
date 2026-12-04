@@ -1,5 +1,5 @@
 SSS_fe_Qb <- function(y, vi, xk, cpt, a){
-  # y, vi, xk are the values within the parent leaf and have the same length! 
+  # y, vi, xk are the values within the parent leaf and have the same length!
   i.r <- Sright(cpt, xk, a)
   #i.r <- Iright(cpt, xk) #for testing
   i.l <- 1 - i.r
@@ -41,7 +41,7 @@ fe_cutoff_GS <- function(yi, vi, xk, minbucket){
     names(res) <- c("c.star", "Ql", "Qr")
     return(res)
   }
-  
+
   wy <- yi / vi
   wy2 <- yi^2 / vi
   wts <- 1/vi
@@ -57,24 +57,30 @@ fe_cutoff_GS <- function(yi, vi, xk, minbucket){
   res <- c((xk[inx.star]+xk[inx.star+1])/2, Ql[inx.star], Qr[inx.star])
   names(res) <- c("c.star", "Ql", "Qr")
   return(res)
-  
+
 }
 
 fe_cutoff_SSS <- function(y, vi, xk,
                           a = 50,
                           alpha.endcut = 0.02,
-                          multi.start=T, n.starts=3){
+                          multi.start=TRUE, n.starts=3){
+  #If xk is constant, we cannot split anymore.
+  #change 04/08/2026
+  if(length(unique(xk))==1){
+    return(NULL)
+  }#end change 04/08/2026
+
   # xk is the value of moderator within the pleaf!
   n <- length(xk)
   sigma <- sd(xk); mu <- mean(xk)
   xk <- scale(xk)  # IMPORTANT TO STANDARDIZE x IN ORDER TO APPLY A CONSTANT a
   # FINDING THE SEARCH RANGE TO AVOID ENDCUT PREFERENCE PROBLEM
-  LB <- quantile(xk, probs = alpha.endcut); UB <- quantile(xk, probs = 1-alpha.endcut); 
-  if (multi.start==T) {
+  LB <- quantile(xk, probs = alpha.endcut); UB <- quantile(xk, probs = 1-alpha.endcut);
+  if (multi.start==TRUE) {
     B <- seq(LB, UB, length.out = n.starts)
     Q.min <- Inf
     for (b in 2:n.starts) {
-      OPT <- optimize(SSS_fe_Qb, lower=B[b-1], upper=B[b], maximum=FALSE, 
+      OPT <- optimize(SSS_fe_Qb, lower=B[b-1], upper=B[b], maximum=FALSE,
                       y = y, vi = vi, xk = xk, a = a)
       if (OPT$objective < Q.min) {
         Q.min <- OPT$objective
@@ -82,7 +88,7 @@ fe_cutoff_SSS <- function(y, vi, xk,
       }
     }
   } else {
-    cstar <- optimize(SSS_fe_Qb, lower=LB, upper=UB, maximum=F, 
+    cstar <- optimize(SSS_fe_Qb, lower=LB, upper=UB, maximum=FALSE,
                       a = a, y = y, xk = xk, vi = vi)$minimum
   }
   i.r <- Iright(cstar, xk)

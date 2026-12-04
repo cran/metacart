@@ -9,6 +9,13 @@
 #' @param x A FEmrt object.
 #' @param ... additional arguments to pass
 #' @return A plot visualizing an FE meta-tree
+#'
+#' @examples
+#' set.seed(12345)
+#' data(dat.BCT2009)
+#' FEtree <- FEmrt(g ~ T1 + T2+ T4 + T25, vi = vi, data = dat.BCT2009, c.pruning = 0.5)
+#' plot(FEtree)
+#'
 #' @import ggplot2
 #' @import gridExtra
 #' @export
@@ -30,16 +37,16 @@ plot.FEmrt <- function(x, ...){
   pleaves <- rownames(frame0)[inx.pleaves]
   # order the splits by the first child leaf of the parent leaves
   pleaves <- pleaves[order(as.numeric(rownames(frame0)[inx.pleaves+1]))]
-  
+
   splits.all <- labels(x$tree, minlength = 0L)
   #Rounding change:
-  
+
   rows<-grep("<", splits.all)
   for (i in rows) {
     splits.all[i]<-paste0(substr(splits.all[i], 1, unlist(gregexpr('<', splits.all[i]))), " " ,round(as.numeric(substr(splits.all[i], unlist(gregexpr('<', splits.all[i]))+1, nchar(splits.all[i]))),2))
   }
-  
-  
+
+
   splits <- splits.all[inx.pleaves+1][order(as.numeric(rownames(frame0)[inx.pleaves+1]))]
   ntree <- data.frame(split = as.character(splits), pleaf = as.numeric(pleaves))
   # create an ojbect with all plotting information
@@ -184,9 +191,9 @@ plot.FEmrt <- function(x, ...){
 
     config.split_text_dy = -0.33
     config.split_text_size = 3
-    config.split_label = T
+    config.split_label = TRUE
 
-    
+
     for (i in 1:nrow(nodes)) {
       node <- nodes[i, ]
       parent = nodes[nodes$leaf == node$pleaf,]
@@ -200,7 +207,7 @@ plot.FEmrt <- function(x, ...){
         )
 
       # The height difference between two levels is used as a baseline
-      
+
       h = 1
 
       # Add split conditions in case it's a splitting node
@@ -271,7 +278,7 @@ plot.FEmrt <- function(x, ...){
     # X:    viewport
     # O:    gridExtra
 
-    grid.arrange(vis, p, nrow = 2, as.table=T, heights = c(3,1))
+    grid.arrange(vis, p, nrow = 2, as.table=TRUE, heights = c(3,1))
 
 
   }

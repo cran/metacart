@@ -2,7 +2,7 @@
 % Please edit documentation in R/REmrt_main.R
 \name{REmrt}
 \alias{REmrt}
-\title{Random effects meta-tree}
+\title{Random effects meta-regression tree}
 \usage{
 REmrt(
   formula,
@@ -26,107 +26,107 @@ REmrt(
 )
 }
 \arguments{
-\item{formula}{A formula, with a response variable (usually the effect size) and the potential moderator variables but no interaction terms.}
+\item{formula}{a formula, with a response variable (the effect size yi) and the potential moderator variables, but no interaction terms.}
 
-\item{data}{A data frame of a meta-analytic data set, including the study effect sizes, sampling variance, and the potential moderators.}
+\item{data}{a data frame of a meta-analytic data set with independent studies as rows, and as columns: the effect size, sampling variance, and the potential moderators.}
 
-\item{vi}{sampling variance of the effect size.}
+\item{vi}{the sampling variance of the effect size.}
 
-\item{c.pruning}{A non-negative scalar.The pruning parameter to prune the initial tree by the "c*standard-error" rule.}
+\item{c.pruning}{the pruning parameter (a non-negative scalar), which is used to prune the initial tree by the "c*standard-error" rule.}
 
-\item{maxL}{the maximum number of splits}
+\item{maxL}{the maximum number of splits.}
 
-\item{minsplit}{the minimum number of studies in a parent node before splitting}
+\item{minsplit}{the minimum number of studies in a parent node before splitting.}
 
 \item{cp}{the stopping rule for the decrease of between-subgroups Q. Any split that does not decrease the between-subgroups Q is not attempted.}
 
-\item{minbucket}{the minimum number of the studies in a terminal node}
+\item{minbucket}{the minimum number of the studies in a terminal node.}
 
-\item{xval}{the number of folds to perform the cross-validation}
+\item{xval}{the number of folds to perform the cross-validation.}
 
-\item{lookahead}{an argument indicating whether to apply the "look-ahead" strategy when fitting the tree}
+\item{lookahead}{an argument indicating whether to apply the "look-ahead" strategy when fitting the tree.}
 
-\item{sss}{boolean parameter indicating whether the SSS algorithm must be used.}
+\item{sss}{a boolean parameter indicating whether the SSS algorithm must be used.}
 
 \item{alpha.endcut}{parameter used in the splitting algorithm to avoid the endcut preference problem.}
 
 \item{a}{parameter used in the sss to determine the slope of the logistic function that replaces the indicator function.}
 
-\item{multi.start}{boolean indicating whether multiple starts must be used}
+\item{multi.start}{boolean indicating whether multiple starts must be used.}
 
-\item{n.starts}{number of multiple starts}
+\item{n.starts}{the number of multiple starts.}
 
 \item{perm}{the number of permuted data sets, if NULL then no permutation test is performed.}
 
-\item{seed}{Seed used to obtain replicable results. Default = NULL.}
+\item{seed}{the seed used to obtain replicable results. Default = NULL.}
 
-\item{...}{Additional arguments to be passed.}
+\item{...}{additional arguments to be passed.}
 }
 \value{
 \strong{If (a) moderator effect(s) is(are) detected, the function will return a list including the following objects:}
 
-tree: A data frame that represents the tree, with the Q-between and the residual heterogeneity (tau^2) after each split.
+tree: a data frame that represents the tree, with the Q-between and the residual heterogeneity (tau^2) after each split.
 
-n: The number of the studies in each subgroup
+n: the number of the studies in each subgroup.
 
-moderators: the names of identified moderators
+moderators: the names of identified moderators.
 
-Qb: The between-subgroups Q-statistic
+Qb: the between-subgroups Q-statistic.
 
-tau2: The estimate of the residual heterogeneity
+tau2: the estimate of the residual heterogeneity.
 
-df: The degrees of freedom of the between-subgroups Q test
+df: the degrees of freedom of the between-subgroups Q-test.
 
-pval.Qb: The p-value of the between-subgroups Q test
+pval.Qb: the p-value of the between-subgroups Q-test.
 
-g: The subgroup summary effect size, based on Hedges'g
+est: the subgroup summary effect size.
 
-se: The standard error of subgroup summary effect size
+se: the standard error of subgroup summary effect size.
 
-zval: The test statistic of the subgroup summary effect size
+zval: the test statistic of the subgroup summary effect size.
 
-pval: The p-value of the test statistic of the subgroup summary effect size
+pval: the p-value of the test statistic of the subgroup summary effect size.
 
-ci.lb: The lower bound of the confidence interval
+ci.lb: the lower bound of the confidence interval.
 
-ci.ub: The upper bound of the confidence interval
+ci.ub: the upper bound of the confidence interval.
 
-call: The matched call
+call: the matched call.
 
-cptable: The cross-validation table
+cptable: the cross-validation table.
 
-data: the data set subgrouped by the fitted tree
+data: the data set sub-grouped by the fitted tree.
 
 \strong{If no moderator effect is detected, the function will return a list including the following objects:}
 
-n: The total number of the studies
+n: the total number of the studies.
 
-Q: The Q-statistics for the heterogeneity test
+Q: the Q-statistic for the heterogeneity test.
 
-df: The degree of freedoms of the heterogeneity test
+df: the degrees of freedom of the heterogeneity test.
 
-pval.Q: The p-value for the heterogeneity test
+pval.Q: the p-value for the heterogeneity test.
 
-g: The summary effect size for all studies (i.e., the overall effect size)
+est: the summary effect size for all studies (i.e., the overall effect size).
 
-se: The standard error of the summary effect size
+se: the standard error of the summary effect size.
 
-zval: The test statistic of the summary effect size
+zval: the test statistic of the summary effect size.
 
-pval: The p-value for the test statistic of the summary effect size
+pval: the p-value for the test statistic of the summary effect size.
 
-ci.lb: The lower bound of the confidence interval for the summary effect size
+ci.lb: the lower bound of the confidence interval for the summary effect size.
 
-ci.ub: The upper bound of the confidence interval for the summary effect size
+ci.ub: the upper bound of the confidence interval for the summary effect size.
 
-formula: The formula provided as input.
+formula: the formula provided as input.
 
-call: The matched call
+call: the matched call.
 
-initial.tree: The initial tree obtained before pruning.
+initial.tree: the initial tree obtained before pruning.
 }
 \description{
-A function to fit a random effects meta-tree
+A function to fit a random effects meta-regression tree
 }
 \examples{
 #set.seed is required to obtain the same tree

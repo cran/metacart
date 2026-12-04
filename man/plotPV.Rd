@@ -4,7 +4,7 @@
 \alias{plotPV}
 \title{Visualization of a initial RE meta-tree with frequency coloring}
 \usage{
-plotPV(x, iter = 10, c.pruning = 0, ...)
+plotPV(x, iter = 10, c.pruning = 0, which = NULL, ...)
 }
 \arguments{
 \item{x}{A REmrt object.}
@@ -12,6 +12,8 @@ plotPV(x, iter = 10, c.pruning = 0, ...)
 \item{iter}{Amount of iterations for frequency check.}
 
 \item{c.pruning}{The pruning strictness value (used in the c * SD rule in the pruning process)}
+
+\item{which}{indicates which PV plot to produce. 1 = node frequency, 2 = node frequency (interactive), 3 = terminal node frequency.}
 
 \item{...}{Additional arguments to pass.}
 }
@@ -27,4 +29,25 @@ The plot function uses the plot method from the package \pkg{ggplot2}
 \details{
 For categorical variables we recommend to use short names for levels to
 avoid overlapping labels at split points.
+}
+\examples{
+\dontrun{
+#Load the data
+data("dat.BCT2009")
+
+#Run the model
+set.seed(12345)
+REtree <- REmrt(g ~ T1 + T2+ T4 +T25, vi = vi, data = dat.BCT2009, c.pruning = 0)
+
+#Plot the PV plots. This step will take a few minutes.
+#The more iterations you ask for, the more time it will take.
+PLOT_PV_BCT<-plotPV(REtree, iter = 10, c.pruning = 0)
+PLOT_PV_BCT$plot1
+PLOT_PV_BCT$plot2
+PLOT_PV_BCT$plot3
+}
+
+}
+\references{
+Bresser, Madelief (2025). Exploring and Communicating the Pruning Variability of Decision Trees Caused by Cross-Validation. URL: ttps://hdl.handle.net/1887/4258557
 }

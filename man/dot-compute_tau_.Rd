@@ -7,7 +7,7 @@
 .compute_tau_(x1, x2, x3, xuni, x4, x5)
 }
 \arguments{
-\item{x1}{the effect size g in the unsplit leaves}
+\item{x1}{the effect size est in the unsplit leaves}
 
 \item{x2}{the sampling variance vi in the unsplit leaves}
 

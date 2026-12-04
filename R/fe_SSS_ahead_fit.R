@@ -1,4 +1,4 @@
-fe_SSS_LH_first_two <- function(y, vi, mods, assump = "fe", 
+fe_SSS_LH_first_two <- function(y, vi, mods, assump = "fe",
                                 a, alpha.endcut,
                                 multi.start, n.starts){
   Dev = Inf
@@ -25,15 +25,15 @@ fe_SSS_LH_first_two <- function(y, vi, mods, assump = "fe",
         pleaf <- as.integer(temp[1])
         cpt1 <- temp[3]
         cpt2 <- temp[4]
-        mod1 <- k1 
+        mod1 <- k1
         mod2 <- k2
       }
     }
-    
+
   }
   if(is.infinite(Dev)) stop("no possible split points for look-ahead")
   c(pleaf, mod1, mod2, cpt1, cpt2)
-} 
+}
 
 fe_SSS_LH_continue <- function(y, vi, mods,
                                pleaf, mod1, mod2, cpt1, cpt2,
@@ -114,23 +114,23 @@ fe_SSS_LH_continue <- function(y, vi, mods,
   cpt <- list()
   cpt[[1]] <- cpt1
   cpt[[2]] <- cpt2
-  
-  resL <- FEpartitionSSS(y[grandL], vi[grandL], mods[grandL, ], 
+
+  resL <- FEpartitionSSS(y[grandL], vi[grandL], mods[grandL, ],
                          pnode = leafL,
                          inx.within.node = grandL,
-                         split.candidate = mods.names[apply(mods[grandL, ], 2, function(x) length(unique(x))) >= 2],  
+                         split.candidate = mods.names[apply(mods[grandL, ], 2, function(x) length(unique(x))) >= 2],
                          minsplit, maxdepth, cp = 0,
                          a, alpha.endcut, multi.start, n.starts)
-  resM <- FEpartitionSSS(y[grandM], vi[grandM], mods[grandM, ], 
+  resM <- FEpartitionSSS(y[grandM], vi[grandM], mods[grandM, ],
                          pnode = leafM,
                          inx.within.node = grandM,
-                         split.candidate = mods.names[apply(mods[grandM, ], 2, function(x) length(unique(x))) >= 2],  
+                         split.candidate = mods.names[apply(mods[grandM, ], 2, function(x) length(unique(x))) >= 2],
                          minsplit, maxdepth, cp = 0,
                          a, alpha.endcut, multi.start, n.starts)
-  resR <- FEpartitionSSS(y[grandR], vi[grandR], mods[grandR, ], 
+  resR <- FEpartitionSSS(y[grandR], vi[grandR], mods[grandR, ],
                          pnode = leafR,
                          inx.within.node = grandR,
-                         split.candidate = mods.names[apply(mods[grandR, ], 2, function(x) length(unique(x))) >= 2],  
+                         split.candidate = mods.names[apply(mods[grandR, ], 2, function(x) length(unique(x))) >= 2],
                          minsplit, maxdepth, cp = 0,
                          a, alpha.endcut, multi.start, n.starts)
   res <- list()
@@ -154,12 +154,12 @@ fe_SSS_LH_continue <- function(y, vi, mods,
 fe_SSS_LH_fit <- function(mf, minsplit = 6, maxdepth = 4, cp,
                                      a = 50,
                                      alpha.endcut = 0.02,
-                                     multi.start=T, n.starts=3){
+                                     multi.start=TRUE, n.starts=3){
   y <- model.response(mf)
   vi <- c(t(mf["(vi)"]))
   mods.names <-  labels(terms(mf))
   mods <- mf[mods.names]
-  first.two.splits <- fe_SSS_LH_first_two(y, vi, mods, assump = "fe", 
+  first.two.splits <- fe_SSS_LH_first_two(y, vi, mods, assump = "fe",
                                             a, alpha.endcut,
                                             multi.start, n.starts)
   pleaf <- as.integer(first.two.splits[1])
@@ -171,10 +171,9 @@ fe_SSS_LH_fit <- function(mf, minsplit = 6, maxdepth = 4, cp,
                      pleaf, mod1, mod2, cpt1, cpt2,
                      minsplit, maxdepth, cp,
                      a, alpha.endcut, multi.start, n.starts)
-  
+
 }
 
 
 
 
-    

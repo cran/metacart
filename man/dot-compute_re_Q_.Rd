@@ -7,7 +7,7 @@
 .compute_re_Q_(x1, x2, x3, x4, xuni, x5, x6)
 }
 \arguments{
-\item{x1}{the effect size g in the unsplit leaves}
+\item{x1}{the effect size est in the unsplit leaves}
 
 \item{x2}{the sampling variance vi in the unsplit leaves}
 
@@ -17,7 +17,7 @@
 
 \item{xuni}{the unique labels in the unsplit leaves}
 
-\item{x5}{the effect size g in the parent leaf}
+\item{x5}{the effect size est in the parent leaf}
 
 \item{x6}{the sampling variance vi in the parent leaf}
 }

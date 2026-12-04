@@ -20,3 +20,10 @@ Print the results of a REmrt object
 \details{
 The function returns the results (e.g., the value of the Q-between) after each split of the tree.
 }
+\examples{
+set.seed(12345)
+data(dat.BCT2009)
+REtree <- REmrt(g ~ T1 + T2+ T4 +T25, vi = vi, data = dat.BCT2009, c.pruning = 0)
+print(REtree)
+
+}

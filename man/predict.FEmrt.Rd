@@ -19,3 +19,12 @@ A data frame containing the predicted effect size, the moderators, and the corre
 \description{
 Returns a data frame of predicted effect sizes and moderators from a fitted metacart object
 }
+\examples{
+set.seed(12345)
+data(dat.BCT2009)
+trainData<- dat.BCT2009[1:76,]
+testData<- dat.BCT2009[77:106,]
+FEtree <- FEmrt(g ~ T1 + T2+ T4 + T25, vi = vi, data = trainData, c.pruning = 0.5)
+predict(FEtree, newdata = testData)
+
+}

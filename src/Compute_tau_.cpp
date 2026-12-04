@@ -1,9 +1,9 @@
 #include <Rcpp.h>
 using namespace Rcpp;
 
-//' Compute tau2 
-//' 
-//' @param x1 the effect size g in the unsplit leaves
+//' Compute tau2
+//'
+//' @param x1 the effect size est in the unsplit leaves
 //' @param x2 the sampling variance vi in the unsplit leaves
 //' @param x3 the lable of the unsplit leaves
 //' @param x4 the sorted effect size in the parent leaf
@@ -11,7 +11,7 @@ using namespace Rcpp;
 //' @param xuni the unique labels in the unsplit leaves
 //' @keywords internal
 // [[Rcpp::export(".compute_tau_")]]
-NumericVector compute_tau_(NumericVector x1,NumericVector x2, 
+NumericVector compute_tau_(NumericVector x1,NumericVector x2,
                              NumericVector x3, NumericVector xuni,
                              NumericVector x4, NumericVector x5){
   // x1 is the effect size in the unsplit leaves
@@ -20,7 +20,7 @@ NumericVector compute_tau_(NumericVector x1,NumericVector x2,
   // xuni is the unique lables of the unsplit leaves
   // x4 is the sorted effect size in the parent leaf
   // x5 is the sorted sampling variance in the parent leaf
-  
+
   //===============The estimate in the other leaves=================//
   int i;
   double sumQoleaf = 0;
@@ -74,7 +74,7 @@ NumericVector compute_tau_(NumericVector x1,NumericVector x2,
     }
     tau2.push_back(temptau2);
   }
-  
+
   return tau2;
 }
 

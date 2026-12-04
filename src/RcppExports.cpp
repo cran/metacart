@@ -121,16 +121,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// rcpp_hello_world
-List rcpp_hello_world();
-RcppExport SEXP _metacart_rcpp_hello_world() {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    rcpp_result_gen = Rcpp::wrap(rcpp_hello_world());
-    return rcpp_result_gen;
-END_RCPP
-}
 // ComputeY
 List ComputeY(DataFrame x1, NumericVector y, NumericVector vi, NumericVector tau2);
 RcppExport SEXP _metacart_ComputeY(SEXP x1SEXP, SEXP ySEXP, SEXP viSEXP, SEXP tau2SEXP) {
@@ -182,7 +172,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_metacart_find_children_vec", (DL_FUNC) &_metacart_find_children_vec, 2},
     {"_metacart_find_ancestor_", (DL_FUNC) &_metacart_find_ancestor_, 1},
     {"_metacart_partition", (DL_FUNC) &_metacart_partition, 6},
-    {"_metacart_rcpp_hello_world", (DL_FUNC) &_metacart_rcpp_hello_world, 0},
     {"_metacart_ComputeY", (DL_FUNC) &_metacart_ComputeY, 4},
     {"_metacart_PredY", (DL_FUNC) &_metacart_PredY, 2},
     {"_metacart_ReplaceNA", (DL_FUNC) &_metacart_ReplaceNA, 5},

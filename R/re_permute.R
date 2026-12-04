@@ -15,10 +15,10 @@
 #' @param n.starts number of multiple starts
 #' @return a vector of Q-between computed from the permuted data sets
 #' @keywords internal
-permuteRE <- function(mf, nsplit, P = 999, sss, lookahead, 
+permuteRE <- function(mf, nsplit, P = 999, sss, lookahead,
                         minbucket = 3, minsplit = 6, cp = 0.0001,
                         alpha.endcut = 0.02, a = 50,
-                        multi.start=T, n.starts=3){
+                        multi.start=TRUE, n.starts=3){
   Qb.p <- numeric(P)
 
   nsplit.init <- nsplit
@@ -32,22 +32,22 @@ permuteRE <- function(mf, nsplit, P = 999, sss, lookahead,
     cols.mods <-  match(labels(terms(mf)), colnames(mf))
     mf.p[, cols.mods] <- mf[inx.p, cols.mods]
     if (sss == TRUE) {
-      tree.p <- REmrt_SSS(mf.p, maxL = nsplit, minbucket = minbucket, 
+      tree.p <- REmrt_SSS(mf.p, maxL = nsplit, minbucket = minbucket,
                           minsplit = minsplit, cp = cp, lookahead = lookahead,
                           alpha.endcut = alpha.endcut, a = a,
                           multi.start = multi.start, n.starts = n.starts)
     } else {
-      tree.p <- REmrt_GS_(mf.p, maxL = nsplit,  minbucket = minbucket, 
+      tree.p <- REmrt_GS_(mf.p, maxL = nsplit,  minbucket = minbucket,
                           minsplit = minsplit, cp = cp, lookahead = lookahead)
     }
 
     if(nsplit.init > 1){
       Qb.p[p] <- tree.p$tree$Qb[nsplit+1]
     }
-    else { 
+    else {
       Qb.p[p] <- tree.p$tree$Qb[2]
     }
-    
+
   }
   Qb.p
 }

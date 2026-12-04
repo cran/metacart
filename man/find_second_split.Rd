@@ -2,7 +2,7 @@
 % Please edit documentation in R/re_GS_lookahead_Support.R
 \name{find_second_split}
 \alias{find_second_split}
-\title{A function to find the optimal combination of first two splits, 
+\title{A function to find the optimal combination of first two splits,
 and the corresponding Q-between given the first split}
 \usage{
 find_second_split(xk, first.splits, y, vi, minbucket, minsplit)
@@ -24,7 +24,7 @@ find_second_split(xk, first.splits, y, vi, minbucket, minsplit)
 a list including all possible combinations of the triplet
 }
 \description{
-A function to find the optimal combination of first two splits, 
+A function to find the optimal combination of first two splits,
 and the corresponding Q-between given the first split
 }
 \keyword{internal}

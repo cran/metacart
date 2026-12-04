@@ -1,14 +1,16 @@
 #' A function to list all possible split points for the first split
-#' 
+#'
 #' @param xk moderator
 #' @param y effect size
 #' @param minbucket the minimum number of the studies in a terminal node
 #' @return childNodes child nodes membership
-#' @return rank the rank used to order a categorical moderator 
+#' @return rank the rank used to order a categorical moderator
 #' @return is.num indicates if the moderator is numeric
 #' @keywords internal
 make_first_split <- function(xk, y, minbucket) {
+
   if (is.numeric(xk)) {
+
     if(length(xk)==1){
       split.points <- xk
     }else{
@@ -18,7 +20,7 @@ make_first_split <- function(xk, y, minbucket) {
                   rank1 = split.points, is.num = TRUE)#No need to remove the first element from split.point because we have removed it when we take into account minbucket Old:res <- list(childNodes = sapply(split.points[-1], function(x) ifelse(xk < x, 2, 3)), rank1 = split.points, is.num = TRUE)
   } else {
     # N<-NROW(xk)
-    # categories<-sapply(table(xk), function(X,minbucket, N){X>=minbucket & X<=(N-minbucket)}, minbucket, N) #Select only the categories with frequency larger or equal than minbucket, and the frequency of !category also should be at least equal to minbucket 
+    # categories<-sapply(table(xk), function(X,minbucket, N){X>=minbucket & X<=(N-minbucket)}, minbucket, N) #Select only the categories with frequency larger or equal than minbucket, and the frequency of !category also should be at least equal to minbucket
     # split.points <- sort(rank(tapply(y, xk, mean)[categories])) # rank the categories by group mean
     split.points <- sort(rank(tapply(y, xk, mean))) # rank the categories by group mean
     res <- list(childNodes = sapply(split.points, function(x) ifelse(split.points[as.character(xk)] <= x, 2, 3)), #< or <= ? <=
@@ -27,7 +29,7 @@ make_first_split <- function(xk, y, minbucket) {
 }
 
 #'  A function to find the best triplets of parent, moderator, and split point.
-#'  
+#'
 #' @param xk moderator vector
 #' @param nodeMbrship node membership vector
 #' @param y effect size
@@ -36,7 +38,7 @@ make_first_split <- function(xk, y, minbucket) {
 #' @param minsplit the minimal number of studies in parent node
 #' @return pleaf the parent node
 #' @return cstar the split point
-#' @return rank the rank used to order a categorical moderator 
+#' @return rank the rank used to order a categorical moderator
 #' @keywords internal
 find_triplet <- function(xk, nodeMbrship, y, vi, minbucket, minsplit) {
   leaves <- as.numeric(names(table(nodeMbrship)[table(nodeMbrship) >= minsplit]))
@@ -48,8 +50,8 @@ find_triplet <- function(xk, nodeMbrship, y, vi, minbucket, minsplit) {
   } else {
     xk.rank <- lapply(leaves,function(x) rank(tapply(y[nodeMbrship == x], xk[nodeMbrship == x], mean)))
     names(xk.rank) <- leaves
-    tempQ <- sapply(leaves, function(x) 
-      re.cutoff_cpp(y, vi, xk.rank[[as.character(x)]][as.character(xk[nodeMbrship == (x)])], 
+    tempQ <- sapply(leaves, function(x)
+      re.cutoff_cpp(y, vi, xk.rank[[as.character(x)]][as.character(xk[nodeMbrship == (x)])],
                     nodeMbrship == x, nodeMbrship, minbucket) )
   }
   if("list" %in% class(tempQ)){ #(class(tempQ) == "list") {  # At least one split is not eligible
@@ -59,10 +61,10 @@ find_triplet <- function(xk, nodeMbrship, y, vi, minbucket, minsplit) {
       pleaf <- which.max(sapply(tempQ, function(x) if (is.null(x)) -Inf else x[2]))
       list(pleaf = leaves[pleaf], cstar = tempQ[[pleaf]], rank = xk.rank[[pleaf]])
     }
-    
-  } else {  # all splits are eligible 
+
+  } else {  # all splits are eligible
     pleaf <- which.max(tempQ[2,])
-    list(pleaf = leaves[pleaf], 
+    list(pleaf = leaves[pleaf],
          cstar = tempQ[ ,pleaf],
          rank = xk.rank[[pleaf]])
   }
@@ -70,7 +72,7 @@ find_triplet <- function(xk, nodeMbrship, y, vi, minbucket, minsplit) {
 
 
 
-#' A function to find the optimal combination of first two splits, 
+#' A function to find the optimal combination of first two splits,
 #' and the corresponding Q-between given the first split
 #' @param xk moderator vector
 #' @param first.splits possible first splits
@@ -91,7 +93,7 @@ find_second_split <- function(xk, first.splits, y, vi, minbucket, minsplit) {
   Csplit.temp <- list(Q = Q.temp)
   for (i in 1:length(first.splits)) {
     temp.first.split <- first.splits[[i]]$childNodes
-    if (length(temp.first.split) == 0) 
+    if (length(temp.first.split) == 0)
       next
     res <- lapply(1:NCOL(temp.first.split), function(x) find_triplet(xk, temp.first.split[, x], y, vi, minbucket, minsplit))
     tempQs <- sapply(1:NCOL(temp.first.split), function(x) {
@@ -104,12 +106,12 @@ find_second_split <- function(xk, first.splits, y, vi, minbucket, minsplit) {
     })
     inx.max <- which.max(tempQs)
     Q.max <- tempQs[inx.max]
-    Csplit1.max <- c(i, first.splits[[i]]$rank1[inx.max], 
+    Csplit1.max <- c(i, first.splits[[i]]$rank1[inx.max],
                      inx.max)
     Csplit2.max <- res[[inx.max]]
     if (Q.max > Q.temp) {
       Q.temp <- Q.max
-      Csplit.temp <- list(Q = Q.temp, split1 = Csplit1.max, 
+      Csplit.temp <- list(Q = Q.temp, split1 = Csplit1.max,
                           split2 = Csplit2.max)
     }
   }
@@ -119,7 +121,7 @@ find_second_split <- function(xk, first.splits, y, vi, minbucket, minsplit) {
 #' A function to compute RE Q-between
 #' @param y effect size
 #' @param vi sampling variance
-#' @param xk moderator 
+#' @param xk moderator
 #' @return Q-between and tau2
 #' @keywords internal
 compute_rebetQ <- function(y, vi, xk){
@@ -141,5 +143,5 @@ compute_rebetQ <- function(y, vi, xk){
     Qbet <- Inf
   }
   return(c(Qbet, tau2))
-  
+
 }

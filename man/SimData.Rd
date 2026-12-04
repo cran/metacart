@@ -17,7 +17,7 @@ A data frame of 120 studies with 5 moderators
 data(SimData)
 }
 \description{
-Data simuated from a true model with a three-way interaction between three
+Data simulated from a true model with a three-way interaction between three
 moderators: m1, m2 and m3. If the values of the three moderators are all "B"s
 the true effect size will be 0.80. Otherwise, the true effect size is 0.
 }

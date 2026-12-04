@@ -43,7 +43,7 @@
 #' A simulated meta-analytic data set with balanced pure interaction effects
 #'
 #' Data simulated from a true model with pure interactions between two
-#' moderators: x1, x2. If x1 = 0 and x2 = 1 or x1 = 1 and x2 = 0, 
+#' moderators: x1, x2. If x1 = 0 and x2 = 1 or x1 = 1 and x2 = 0,
 #' the true effect size is 0.50. Otherwise, the true effect size is 0.
 #' @name  dat.balanced
 #' @docType data
@@ -63,7 +63,7 @@
 
 #' A simulated meta-analytic data set
 #'
-#' Data simuated from a true model with a three-way interaction between three
+#' Data simulated from a true model with a three-way interaction between three
 #' moderators: m1, m2 and m3. If the values of the three moderators are all "B"s
 #' the true effect size will be 0.80. Otherwise, the true effect size is 0.
 #' @name  SimData

@@ -18,7 +18,7 @@ data(dat.balanced)
 }
 \description{
 Data simulated from a true model with pure interactions between two
-moderators: x1, x2. If x1 = 0 and x2 = 1 or x1 = 1 and x2 = 0, 
+moderators: x1, x2. If x1 = 0 and x2 = 1 or x1 = 1 and x2 = 0,
 the true effect size is 0.50. Otherwise, the true effect size is 0.
 }
 \keyword{datasets}

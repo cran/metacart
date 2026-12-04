@@ -15,7 +15,7 @@ permuteRE(
   cp = 1e-04,
   alpha.endcut = 0.02,
   a = 50,
-  multi.start = T,
+  multi.start = TRUE,
   n.starts = 3
 )
 }

@@ -9,15 +9,12 @@ permuteFE(
   Call,
   nsplit,
   P = 100,
-  sss,
-  lookahead,
   minbucket = 3,
   minsplit = 6,
   cp = 1e-04,
   maxdepth = 10,
   alpha.endcut = 0.02,
-  a = 50,
-  multi.start = T,
+  multi.start = TRUE,
   n.starts = 3,
   ...
 )
@@ -31,10 +28,6 @@ permuteFE(
 
 \item{P}{the number of permuted data sets.}
 
-\item{sss}{boolean indicating whether the SSS strategy is used or not.}
-
-\item{lookahead}{a boolean argument indicating whether to apply the "look-ahead" strategy when fitting the tree}
-
 \item{minbucket}{the minimum number of observations in any terminal <leaf> node.}
 
 \item{minsplit}{the minimum number of observations that must exist in a node in order for a split to be attempted.}
@@ -44,8 +37,6 @@ permuteFE(
 \item{maxdepth}{set the maximum depth of any node of the final tree, with the root node counted as depth 0.}
 
 \item{alpha.endcut}{parameter used in the splitting algorithm to avoid the endcut preference problem.}
-
-\item{a}{parameter used in the sss to determine the slope of the logistic function that replaces the indicator function.}
 
 \item{multi.start}{boolean indicating whether multiple starts must be used}
 
